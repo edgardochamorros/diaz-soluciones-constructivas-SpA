@@ -13,6 +13,24 @@ if (menuButton && nav) {
   }));
 }
 
+// Desplegar el formulario solo cuando el visitante lo solicite.
+const quoteToggle = document.getElementById("quote-toggle");
+const quoteForm = document.getElementById("quote-form");
+if (quoteToggle && quoteForm) {
+  quoteToggle.addEventListener("click", () => {
+    const isOpening = quoteForm.hidden;
+    quoteForm.hidden = !isOpening;
+    quoteToggle.setAttribute("aria-expanded", String(isOpening));
+    quoteToggle.innerHTML = isOpening
+      ? 'Ocultar formulario <b>−</b>'
+      : 'Solicitar cotización por WhatsApp <b>↗</b>';
+    if (isOpening) {
+      quoteForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      document.getElementById("quote-service")?.focus({ preventScroll: true });
+    }
+  });
+}
+
 // Preparar una solicitud de cotización personalizada según el servicio elegido.
 const CONTACT = { whatsapp: "56921819646", email: "diazsolucionesconstructivasspa@outlook.com" };
 const whatsappLink = document.getElementById("whatsapp-link");
@@ -39,7 +57,6 @@ if (whatsappLink) {
       "Quedo atento/a a su respuesta. Muchas gracias."
     ].join("\\n");
     whatsappLink.href = "https://wa.me/" + CONTACT.whatsapp + "?text=" + encodeURIComponent(message);
-    // Abrir el enlace actualizado en una pestaña nueva.
     event.preventDefault();
     window.open(whatsappLink.href, "_blank", "noopener,noreferrer");
   });
