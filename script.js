@@ -13,15 +13,34 @@ if (menuButton && nav) {
   }));
 }
 
-// Completar cuando se confirme el número oficial de WhatsApp y el correo de la empresa.
+// Preparar una solicitud de cotización personalizada según el servicio elegido.
 const CONTACT = { whatsapp: "56921819646", email: "diazsolucionesconstructivasspa@outlook.com" };
 const whatsappLink = document.getElementById("whatsapp-link");
-if (whatsappLink && CONTACT.whatsapp) {
-  const message = encodeURIComponent("Hola, quisiera solicitar una cotización para un trabajo.");
-  whatsappLink.href = "https://wa.me/" + CONTACT.whatsapp.replace(/\D/g, "") + "?text=" + message;
-  whatsappLink.textContent = "Solicitar cotización por WhatsApp ↗";
-  whatsappLink.setAttribute("aria-label", "Solicitar cotización por WhatsApp");
-}
-if (whatsappLink && !CONTACT.whatsapp) {
-  whatsappLink.href = "mailto:" + (CONTACT.email || "CONTACTO_PENDIENTE");
+if (whatsappLink) {
+  whatsappLink.addEventListener("click", (event) => {
+    const service = document.getElementById("quote-service");
+    const details = document.getElementById("quote-details");
+    if (!service || !service.value) {
+      event.preventDefault();
+      if (service) {
+        service.setCustomValidity("Por favor, selecciona el tipo de servicio.");
+        service.reportValidity();
+        service.addEventListener("change", () => service.setCustomValidity(""), { once: true });
+      }
+      return;
+    }
+    const description = details?.value.trim() || "Aún no tengo más detalles.";
+    const message = [
+      "Hola, quisiera solicitar una cotización.",
+      "",
+      "Tipo de servicio: " + service.value + ".",
+      "Detalles del trabajo: " + description,
+      "",
+      "Quedo atento/a a su respuesta. Muchas gracias."
+    ].join("\\n");
+    whatsappLink.href = "https://wa.me/" + CONTACT.whatsapp + "?text=" + encodeURIComponent(message);
+    // Abrir el enlace actualizado en una pestaña nueva.
+    event.preventDefault();
+    window.open(whatsappLink.href, "_blank", "noopener,noreferrer");
+  });
 }
