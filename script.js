@@ -14,7 +14,7 @@ if (menuButton && nav) {
 }
 
 // Completar cuando se confirme el número oficial de WhatsApp y el correo de la empresa.
-const CONTACT = { whatsapp: "", email: "" };
+const CONTACT = { whatsapp: "56921819646", email: "diazsolucionesconstructivasspa@outlook.com" };
 const whatsappLink = document.getElementById("whatsapp-link");
 if (whatsappLink && CONTACT.whatsapp) {
   const message = encodeURIComponent("Hola, quisiera solicitar una cotización para un trabajo.");
