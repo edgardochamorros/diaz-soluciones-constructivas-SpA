@@ -61,3 +61,45 @@ if (whatsappLink) {
     window.open(whatsappLink.href, "_blank", "noopener,noreferrer");
   });
 }
+
+
+// Galería administrable con almacenamiento Cloudflare R2.
+const galleryGrid=document.getElementById("gallery-grid");
+const galleryStatus=document.getElementById("gallery-status");
+const galleryAdmin=document.getElementById("gallery-admin");
+const galleryAdminToggle=document.getElementById("gallery-admin-toggle");
+const galleryToken=document.getElementById("gallery-token");
+const galleryAdminStatus=document.getElementById("gallery-admin-status");
+const galleryUpload=document.getElementById("gallery-upload");
+const galleryFiles=document.getElementById("gallery-files");
+const galleryCaption=document.getElementById("gallery-caption");
+let galleryItems=[];
+function escapeGalleryText(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadGallery(){
+  if(!galleryGrid)return;
+  try{
+    const response=await fetch("/api/gallery",{headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("No fue posible consultar la galería.");
+    const data=await response.json();galleryItems=Array.isArray(data.items)?data.items:[];
+    galleryStatus.textContent=galleryItems.length?galleryItems.length+" fotografías":"Próximamente compartiremos fotografías de nuestros trabajos.";
+    galleryGrid.innerHTML=galleryItems.map(item=>'<figure class="gallery-item"><img loading="lazy" src="'+escapeGalleryText(item.url)+'" alt="'+escapeGalleryText(item.caption||"Trabajo realizado por Díaz Soluciones Constructivas SpA")+'"><figcaption>'+escapeGalleryText(item.caption||"Díaz Soluciones Constructivas SpA")+'</figcaption><button class="gallery-delete" type="button" data-key="'+escapeGalleryText(item.key)+'" aria-label="Eliminar fotografía">Eliminar</button></figure>').join("");
+    galleryGrid.querySelectorAll(".gallery-delete").forEach(button=>button.addEventListener("click",()=>deleteGalleryImage(button.dataset.key,button)));
+  }catch(error){galleryStatus.textContent="La galería estará disponible cuando se complete la conexión de almacenamiento.";galleryGrid.innerHTML="";}
+}
+galleryAdminToggle?.addEventListener("click",()=>{galleryAdmin.hidden=!galleryAdmin.hidden;if(!galleryAdmin.hidden)galleryAdmin.scrollIntoView({behavior:"smooth",block:"center"});});
+document.getElementById("gallery-admin-close")?.addEventListener("click",()=>galleryAdmin.hidden=true);
+async function deleteGalleryImage(key,button){
+  const token=galleryToken?.value.trim();if(!token){galleryAdminStatus.textContent="Ingresa tu clave de administración.";galleryAdmin.hidden=false;return;}
+  if(!confirm("¿Eliminar esta fotografía de la galería?"))return;
+  button.disabled=true;
+  try{const response=await fetch("/api/gallery?key="+encodeURIComponent(key),{method:"DELETE",headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo eliminar.");galleryAdminStatus.textContent="Fotografía eliminada.";await loadGallery();}catch(error){galleryAdminStatus.textContent=error.message;}finally{button.disabled=false;}
+}
+galleryUpload?.addEventListener("click",async()=>{
+  const token=galleryToken?.value.trim();const files=Array.from(galleryFiles?.files||[]);
+  if(!token){galleryAdminStatus.textContent="Ingresa tu clave de administración.";return;}
+  if(!files.length){galleryAdminStatus.textContent="Selecciona al menos una fotografía.";return;}
+  if(files.some(file=>file.size>10*1024*1024)){galleryAdminStatus.textContent="Cada fotografía debe pesar máximo 10 MB.";return;}
+  galleryUpload.disabled=true;galleryAdminStatus.textContent="Subiendo fotografías…";
+  try{for(const file of files){const form=new FormData();form.append("file",file);form.append("caption",galleryCaption?.value.trim()||"");const response=await fetch("/api/gallery",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});const data=await response.json();if(!response.ok)throw new Error(data.error||"Error al subir "+file.name);}galleryFiles.value="";galleryCaption.value="";galleryAdminStatus.textContent="Fotografías publicadas correctamente.";await loadGallery();}catch(error){galleryAdminStatus.textContent=error.message;}finally{galleryUpload.disabled=false;}
+});
+loadGallery();
