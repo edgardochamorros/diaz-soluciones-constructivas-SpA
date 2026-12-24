@@ -12,8 +12,7 @@
 /* Galería pública alojada en el repositorio GitHub */ 
 .gallery-section{background:#f4f6f7}
 .gallery-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:-18px 0 24px;color:#71808b;font-size:12px}
-.gallery-admin-toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid #cbd7dc;background:#fff;color:#172432;border-radius:3px;padding:11px 15px;font:700 11px "DM Sans",sans-serif;cursor:pointer}
-.gallery-admin-toggle:hover{border-color:#159d9b;color:#117f7c}
+
 .gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .gallery-item{margin:0;background:#fff;border:1px solid #e0e7ea;overflow:hidden}
 .gallery-item a{display:block}
