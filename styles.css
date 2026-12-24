@@ -9,7 +9,17 @@
 @keyframes quoteReveal{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:520px){.quote-toggle{font-size:12px;padding:17px 16px}.quote-form{padding-top:8px}}
 
-/* Galería común administrable */
-.gallery-section{background:#f4f6f7}.gallery-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:-18px 0 24px;color:#71808b;font-size:12px}.gallery-admin-toggle{border:1px solid #cbd7dc;background:#fff;color:#172432;border-radius:3px;padding:11px 15px;font:700 11px "DM Sans",sans-serif;cursor:pointer}.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.gallery-item{position:relative;margin:0;background:#fff;border:1px solid #e0e7ea;overflow:hidden}.gallery-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e4eaed}.gallery-item figcaption{padding:13px 15px;color:#52616d;font-size:11px;line-height:1.5}.gallery-delete{display:none;position:absolute;right:10px;top:10px;border:0;border-radius:3px;padding:8px 10px;background:#a72d36;color:white;font-size:10px;cursor:pointer}.gallery-admin:not([hidden])~.gallery-grid .gallery-delete{display:block}.gallery-admin{max-width:600px;margin:30px auto 0;padding:25px;background:#fff;border:1px solid #dce3e7;box-shadow:0 15px 35px #10213110}.gallery-admin[hidden]{display:none}.gallery-admin-head{display:flex;justify-content:space-between;gap:15px;align-items:start}.gallery-admin-head strong{font:700 17px Manrope;color:#172432}.gallery-admin-head p,.gallery-admin-note{font-size:11px;color:#71808b;line-height:1.6}.gallery-admin-head button{border:0;background:none;font-size:24px;cursor:pointer}.gallery-admin .button{margin-top:18px;border:0;cursor:pointer}.gallery-admin #gallery-admin-status{font-size:12px;color:#167d79}.gallery-delete:disabled,.gallery-admin button:disabled{opacity:.5;cursor:wait}
-@media(max-width:700px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-toolbar{align-items:flex-start;flex-direction:column}.gallery-admin{padding:19px}}
+/* Galería pública alojada en el repositorio GitHub */ 
+.gallery-section{background:#f4f6f7}
+.gallery-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:-18px 0 24px;color:#71808b;font-size:12px}
+.gallery-admin-toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid #cbd7dc;background:#fff;color:#172432;border-radius:3px;padding:11px 15px;font:700 11px "DM Sans",sans-serif;cursor:pointer}
+.gallery-admin-toggle:hover{border-color:#159d9b;color:#117f7c}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.gallery-item{margin:0;background:#fff;border:1px solid #e0e7ea;overflow:hidden}
+.gallery-item a{display:block}
+.gallery-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e4eaed;transition:transform .3s ease}
+.gallery-item a:hover img{transform:scale(1.025)}
+.gallery-item figcaption{padding:13px 15px;color:#52616d;font-size:11px;line-height:1.5;text-transform:capitalize}
+.gallery-empty{grid-column:1/-1;padding:24px;background:#fff;border:1px solid #e0e7ea;color:#71808b;font-size:13px;line-height:1.7}
+@media(max-width:700px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-toolbar{align-items:flex-start;flex-direction:column}}
 @media(max-width:420px){.gallery-grid{grid-template-columns:1fr}}
