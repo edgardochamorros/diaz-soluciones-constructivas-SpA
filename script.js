@@ -63,43 +63,46 @@ if (whatsappLink) {
 }
 
 
-// Galería administrable con almacenamiento Cloudflare R2.
-const galleryGrid=document.getElementById("gallery-grid");
-const galleryStatus=document.getElementById("gallery-status");
-const galleryAdmin=document.getElementById("gallery-admin");
-const galleryAdminToggle=document.getElementById("gallery-admin-toggle");
-const galleryToken=document.getElementById("gallery-token");
-const galleryAdminStatus=document.getElementById("gallery-admin-status");
-const galleryUpload=document.getElementById("gallery-upload");
-const galleryFiles=document.getElementById("gallery-files");
-const galleryCaption=document.getElementById("gallery-caption");
-let galleryItems=[];
-function escapeGalleryText(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function loadGallery(){
-  if(!galleryGrid)return;
-  try{
-    const response=await fetch("/api/gallery",{headers:{Accept:"application/json"}});
-    if(!response.ok)throw new Error("No fue posible consultar la galería.");
-    const data=await response.json();galleryItems=Array.isArray(data.items)?data.items:[];
-    galleryStatus.textContent=galleryItems.length?galleryItems.length+" fotografías":"Próximamente compartiremos fotografías de nuestros trabajos.";
-    galleryGrid.innerHTML=galleryItems.map(item=>'<figure class="gallery-item"><img loading="lazy" src="'+escapeGalleryText(item.url)+'" alt="'+escapeGalleryText(item.caption||"Trabajo realizado por Díaz Soluciones Constructivas SpA")+'"><figcaption>'+escapeGalleryText(item.caption||"Díaz Soluciones Constructivas SpA")+'</figcaption><button class="gallery-delete" type="button" data-key="'+escapeGalleryText(item.key)+'" aria-label="Eliminar fotografía">Eliminar</button></figure>').join("");
-    galleryGrid.querySelectorAll(".gallery-delete").forEach(button=>button.addEventListener("click",()=>deleteGalleryImage(button.dataset.key,button)));
-  }catch(error){galleryStatus.textContent="La galería estará disponible cuando se complete la conexión de almacenamiento.";galleryGrid.innerHTML="";}
+// Galería pública: las fotografías se guardan en la carpeta /galeria del repositorio.
+// No requiere R2, claves privadas, backend ni servicios de almacenamiento adicionales.
+const galleryGrid = document.getElementById("gallery-grid");
+const galleryStatus = document.getElementById("gallery-status");
+const GITHUB_GALLERY_API = "https://api.github.com/repos/edgardochamorros/diaz-soluciones-constructivas-SpA/contents/galeria";
+
+function escapeGalleryText(value) {
+  return String(value || "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[character]));
 }
-galleryAdminToggle?.addEventListener("click",()=>{galleryAdmin.hidden=!galleryAdmin.hidden;if(!galleryAdmin.hidden)galleryAdmin.scrollIntoView({behavior:"smooth",block:"center"});});
-document.getElementById("gallery-admin-close")?.addEventListener("click",()=>galleryAdmin.hidden=true);
-async function deleteGalleryImage(key,button){
-  const token=galleryToken?.value.trim();if(!token){galleryAdminStatus.textContent="Ingresa tu clave de administración.";galleryAdmin.hidden=false;return;}
-  if(!confirm("¿Eliminar esta fotografía de la galería?"))return;
-  button.disabled=true;
-  try{const response=await fetch("/api/gallery?key="+encodeURIComponent(key),{method:"DELETE",headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo eliminar.");galleryAdminStatus.textContent="Fotografía eliminada.";await loadGallery();}catch(error){galleryAdminStatus.textContent=error.message;}finally{button.disabled=false;}
+
+async function loadGallery() {
+  if (!galleryGrid || !galleryStatus) return;
+  try {
+    const response = await fetch(GITHUB_GALLERY_API, {
+      headers: { Accept: "application/vnd.github+json" },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("No se pudo consultar la carpeta de fotografías.");
+    const files = await response.json();
+    const images = (Array.isArray(files) ? files : [])
+      .filter(file => file.type === "file" && /\.(jpe?g|png|webp)$/i.test(file.name) && file.download_url)
+      .sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }));
+
+    if (!images.length) {
+      galleryStatus.textContent = "Pronto compartiremos fotografías de nuestros trabajos.";
+      galleryGrid.innerHTML = '<p class="gallery-empty">La galería se está preparando. Vuelve pronto para conocer nuestros proyectos.</p>';
+      return;
+    }
+
+    galleryStatus.textContent = images.length + (images.length === 1 ? " fotografía" : " fotografías");
+    galleryGrid.innerHTML = images.map(file => {
+      const title = file.name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " ");
+      return '<figure class="gallery-item"><a href="' + escapeGalleryText(file.download_url) + '" target="_blank" rel="noopener noreferrer" aria-label="Ver fotografía: ' + escapeGalleryText(title) + '"><img loading="lazy" src="' + escapeGalleryText(file.download_url) + '" alt="' + escapeGalleryText(title || "Trabajo realizado por Díaz Soluciones Constructivas SpA") + '"></a><figcaption>' + escapeGalleryText(title || "Díaz Soluciones Constructivas SpA") + '</figcaption></figure>';
+    }).join("");
+  } catch (error) {
+    galleryStatus.textContent = "No pudimos cargar las fotografías en este momento.";
+    galleryGrid.innerHTML = '<p class="gallery-empty">Intenta nuevamente más tarde o visita nuestra página en otra oportunidad.</p>';
+  }
 }
-galleryUpload?.addEventListener("click",async()=>{
-  const token=galleryToken?.value.trim();const files=Array.from(galleryFiles?.files||[]);
-  if(!token){galleryAdminStatus.textContent="Ingresa tu clave de administración.";return;}
-  if(!files.length){galleryAdminStatus.textContent="Selecciona al menos una fotografía.";return;}
-  if(files.some(file=>file.size>10*1024*1024)){galleryAdminStatus.textContent="Cada fotografía debe pesar máximo 10 MB.";return;}
-  galleryUpload.disabled=true;galleryAdminStatus.textContent="Subiendo fotografías…";
-  try{for(const file of files){const form=new FormData();form.append("file",file);form.append("caption",galleryCaption?.value.trim()||"");const response=await fetch("/api/gallery",{method:"POST",headers:{Authorization:"Bearer "+token},body:form});const data=await response.json();if(!response.ok)throw new Error(data.error||"Error al subir "+file.name);}galleryFiles.value="";galleryCaption.value="";galleryAdminStatus.textContent="Fotografías publicadas correctamente.";await loadGallery();}catch(error){galleryAdminStatus.textContent=error.message;}finally{galleryUpload.disabled=false;}
-});
+
 loadGallery();
